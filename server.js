@@ -71,6 +71,20 @@ let results = await collection.find(query).toArray();
 response.send(results);
 });
 
+app.get("/teachers", async function(request, response) {
+let collection = await db.collection("teachers");
+let results = await collection.find({}).toArray();
+response.send(results);
+});
+
+app.get("/teachers/:_id/lessons", async function(request, response) {
+let teachers = await db.collection("teachers");
+let teacher = await teachers.findOne({ _id: new ObjectId(request.params._id) });
+let lessons = await db.collection("lessons");
+let results = await lessons.find({ lessonId: { $in: teacher.lessonIds } }).toArray();
+response.send(results);
+});
+
 app.listen(port, function() {
 console.log("App started on port " + port);
 });
