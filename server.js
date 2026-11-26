@@ -85,6 +85,21 @@ let results = await lessons.find({ lessonId: { $in: teacher.lessonIds } }).toArr
 response.send(results);
 });
 
+app.get("/enrolment/:lessonid", async function(request, response) {
+let lessonId = parseInt(request.params.lessonid);
+let collection = await db.collection("orders");
+let orders = await collection.find({ lessonIDs: lessonId }).toArray();
+let enrolment = 0;
+for (let i = 0; i < orders.length; i++) {
+for (let j = 0; j < orders[i].lessonIDs.length; j++) {
+if (orders[i].lessonIDs[j] === lessonId) {
+enrolment++;
+}
+}
+}
+response.send({ lessonId: lessonId, enrolment: enrolment });
+});
+
 app.listen(port, function() {
 console.log("App started on port " + port);
 });
