@@ -54,6 +54,23 @@ response.send(result);
 console.log(result);
 });
 
+app.get("/search", async function(request, response) {
+let searchText = request.query.q || "";
+searchText = searchText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+let collection = await db.collection("lessons");
+const query = {
+$or: [
+{ lessonTitle: { $regex: searchText, $options: "i" } },
+{ subject: { $regex: searchText, $options: "i" } },
+{ location: { $regex: searchText, $options: "i" } },
+{ $expr: { $regexMatch: { input: { $toString: "$price" }, regex: searchText } } },
+{ $expr: { $regexMatch: { input: { $toString: "$availability" }, regex: searchText } } }
+]
+};
+let results = await collection.find(query).toArray();
+response.send(results);
+});
+
 app.listen(port, function() {
 console.log("App started on port " + port);
 });
